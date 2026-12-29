@@ -5,6 +5,8 @@
 ## First app tested: Ask-Archie
 A question-answering app over data and AI documentation. Target: 40 cases.
 
+**Who is asking:** a senior data engineer double-checking a statement before confirming it to a client. Cases describe real situations and decisions, not "what is the default for X?". Many ask "can I confirm...?" when the right answer is no or not quite, because a confident wrong yes is the most costly failure.
+
 | Type | Cases | What it tests |
 |---|---|---|
 | `direct` | 14 | Finding and using one page |
@@ -16,6 +18,7 @@ A question-answering app over data and AI documentation. Target: 40 cases.
 - Ten cases are a holdout, not looked at while tuning.
 - Sources will be a frozen copy of a few Spark, Kafka, Airflow and Iceberg pages, because live docs change. Licences are checked first.
 - A person reviews every case before it counts.
+- Every case is also asked without the sources. If the model still gets it right, the case says little about retrieval, so it is reported separately or replaced.
 
 ## Scorers
 | Scorer | Kind | Version |

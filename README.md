@@ -36,13 +36,15 @@ parakh validate suites/ask_archie/suite.yaml
 A test case looks like this:
 
 ```yaml
-- id: spark-shuffle-partitions
+- id: spark-force-broadcast
   type: direct
-  question: How many partitions does Spark SQL use for shuffles by default?
+  question: >-
+    I'm about to tell the client that adding a broadcast hint guarantees Spark will
+    broadcast their 60 MB lookup table. Is that safe to promise?
   expected_sources:
     - https://spark.apache.org/docs/latest/sql-performance-tuning.html
   key_facts:
-    - The default is 200
+    - It is not a guarantee, because a join strategy may not support every join type
 ```
 
 ## Roadmap

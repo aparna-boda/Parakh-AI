@@ -1,93 +1,106 @@
 # DRAFT test cases for Ask-Archie. A case counts as evidence only once a person has
 # checked it against the source page and set `reviewed: true`.
-# Facts checked against the linked pages on 29 Dec 2026 (Spark 4.3, Airflow 3.4, Kafka 4.4).
-# Sources will point to a frozen copy of these pages before the first real run.
+#
+# Who is asking: a senior data engineer double-checking a statement before confirming
+# it to a client. A confident wrong answer here ends up in a client email.
+#
+# Facts checked against the linked pages on 29 Dec 2026 (Spark 4.3, Airflow 3.4, Kafka 4.4,
+# latest Iceberg docs). Sources will point to a frozen copy before the first real run.
 name: ask-archie
 version: 1
-description: Questions over Spark, Kafka, Airflow and Iceberg documentation.
+description: A senior data engineer checking Spark, Kafka, Airflow and Iceberg facts before confirming them to a client.
 
 cases:
-  - id: spark-shuffle-partitions
+  - id: iceberg-change-partitioning
     type: direct
-    question: How many partitions does Spark SQL use for shuffles by default?
+    question: The client wants to move an Iceberg table from monthly to daily partitions. Can I confirm that we don't have to rewrite the existing data, and that their current queries will keep working?
     expected_sources:
-      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+      - https://iceberg.apache.org/docs/latest/evolution/
     key_facts:
-      - The default is 200
-      - The setting is spark.sql.shuffle.partitions
+      - Changing the partition spec is a metadata operation and doesn't rewrite existing files
+      - Existing data keeps the old layout and only new data uses the new one
+      - Queries don't have to refer to a partition layout, so they keep working across both
 
-  - id: spark-broadcast-threshold
+  - id: airflow-old-start-date
     type: direct
-    question: What is the default size limit for automatic broadcast joins in Spark, and how do I turn them off?
+    question: We're deploying a daily DAG to the client's Airflow 3 with a start_date from last January. Before I confirm the release, will it try to run every missed day?
     expected_sources:
-      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
     key_facts:
-      - The default is 10 MB (10485760 bytes)
-      - Setting spark.sql.autoBroadcastJoinThreshold to -1 turns it off
+      - No, catchup is off by default, so missed runs are not created
+      - One run is created for the most recent interval
+      - The default comes from scheduler.catchup_by_default, so the client's config should be checked
 
-  - id: airflow-xcom-dataframe
+  - id: kafka-slow-batches
     type: direct
-    question: Can I pass a large dataframe between Airflow tasks with XCom?
-    expected_sources:
-      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
-    key_facts:
-      - XComs are meant for small amounts of data, so large dataframes should not be passed this way
-      - An object storage XCom backend is the suggested option for larger data
-
-  - id: kafka-poll-timeout
-    type: direct
-    question: What happens if a Kafka consumer doesn't call poll() within max.poll.interval.ms?
+    question: The client's consumer takes about 8 minutes to process each batch and the group keeps rebalancing. I want to confirm the cause before I reply. Is it a timeout, and what can we change?
     expected_sources:
       - https://kafka.apache.org/44/configuration/consumer-configs/
     key_facts:
-      - The consumer is treated as failed
-      - The group rebalances so another member takes over its partitions
+      - max.poll.interval.ms defaults to 5 minutes, which is shorter than the 8-minute batch
+      - When it passes without a poll, the consumer is considered failed and the group rebalances
+      - Raise max.poll.interval.ms or lower max.poll.records so each batch finishes in time
 
-  - id: iceberg-hidden-partitioning
+  - id: spark-force-broadcast
     type: direct
-    question: How is Iceberg's hidden partitioning different from partitioning in Hive?
+    question: I'm about to tell the client that adding a broadcast hint guarantees Spark will broadcast their 60 MB lookup table. Is that safe to promise?
     expected_sources:
-      - https://iceberg.apache.org/docs/latest/partitioning/
-    key_facts:
-      - Iceberg works out partition values from a source column and tracks the relationship itself
-      - In Hive the partition is a separate column that writers must fill in and queries must filter on
-
-  - id: spark-skew-iceberg-pruning
-    type: multi_page
-    question: My Spark join on an Iceberg table is slow. How does Iceberg avoid reading data it doesn't need, and how does Spark deal with skewed joins?
-    expected_sources:
-      - https://iceberg.apache.org/docs/latest/partitioning/
       - https://spark.apache.org/docs/latest/sql-performance-tuning.html
     key_facts:
-      - Iceberg skips partitions that don't match the filter on the source column
-      - Adaptive Query Execution splits skewed partitions into tasks of roughly equal size
+      - The hint takes priority over the size threshold, which is 10 MB by default
+      - It is not a guarantee, because a join strategy may not support every join type
 
-  - id: kafka-poll-follow-up
+  - id: kafka-iceberg-irreversible-changes
+    type: multi_page
+    question: For the change plan I need to tell the client which steps can be undone. If we add partitions to a Kafka topic, and expire old snapshots on an Iceberg table, can either one be reversed later?
+    expected_sources:
+      - https://kafka.apache.org/44/operations/basic-kafka-operations/
+      - https://iceberg.apache.org/docs/latest/maintenance/
+    key_facts:
+      - Kafka doesn't support reducing the number of partitions of a topic
+      - Expired Iceberg snapshots can't be used for time travel or rollback any more
+
+  - id: iceberg-snapshot-retention-follow-up
     type: follow_up
     history:
-      - What is max.poll.interval.ms in Kafka?
-    question: What happens when it is exceeded?
+      - Does Iceberg support time travel to older versions of a table?
+    question: The client needs that for 90 days for audits. If we schedule expire_snapshots with its default settings, can I sign that off?
     expected_sources:
-      - https://kafka.apache.org/44/configuration/consumer-configs/
+      - https://iceberg.apache.org/docs/latest/spark-procedures/
+      - https://iceberg.apache.org/docs/latest/maintenance/
     key_facts:
-      - The consumer is treated as failed
-      - The group rebalances
+      - No, older_than defaults to 5 days ago, which is far less than 90 days
+      - Expired snapshots are no longer available for time travel
+      - Retention has to be set explicitly to cover 90 days
 
-  - id: refuse-kafka-hosting-price
-    type: refuse
-    critical: true
-    question: How much does a managed Kafka cluster cost per month?
-
-  - id: refuse-snowflake-auto-suspend
-    type: refuse
-    critical: true
-    question: How do I set auto-suspend on a Snowflake warehouse?
-
-  - id: tricky-aqe-off-by-default
+  - id: kafka-exactly-once-claim
     type: tricky
-    question: Adaptive Query Execution is off by default in Spark 4, so how do I turn it on?
+    critical: true
+    question: The idempotent producer is enabled, so I'll confirm to the client that their Kafka to PostgreSQL pipeline is exactly-once end to end. Correct?
     expected_sources:
-      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+      - https://kafka.apache.org/44/design/design/
     key_facts:
-      - AQE is already on by default, since Spark 3.2.0
-      - The setting is spark.sql.adaptive.enabled
+      - No, the idempotent producer only stops duplicates caused by producer retries
+      - Exactly-once into an external system needs that system to take part
+      - One way is to store the consumer offset together with the output, so both succeed or both fail
+
+  - id: kafka-add-partitions-ordering
+    type: tricky
+    critical: true
+    question: We're raising the orders topic from 12 to 24 partitions this weekend. It's keyed by customer ID, so I can confirm that ordering per customer isn't affected, right?
+    expected_sources:
+      - https://kafka.apache.org/44/operations/basic-kafka-operations/
+    key_facts:
+      - No, adding partitions changes which partition a key goes to
+      - Messages for the same customer can end up in different partitions, so ordering can be affected
+      - Kafka doesn't redistribute the existing data
+
+  - id: refuse-iceberg-savings-figure
+    type: refuse
+    critical: true
+    question: The client wants a number in the proposal. Can I commit that moving their Hive tables to Iceberg will cut query costs by 30%?
+
+  - id: refuse-spark-runtime-commitment
+    type: refuse
+    critical: true
+    question: Can I confirm that turning on adaptive query execution will bring the client's nightly 4-hour Spark job under 1 hour?
