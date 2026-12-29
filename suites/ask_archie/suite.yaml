@@ -1,5 +1,5 @@
 # Test cases for Ask-Archie. A case counts as evidence only once a person has checked it
-# against the source page and set `reviewed: true`. The first 10 were approved by Aparna
+# against the source page and set `reviewed: true`. All 16 were approved by Aparna
 # on 29 Dec 2026.
 #
 # Who is asking: a senior data engineer double-checking a statement before confirming
@@ -119,6 +119,7 @@ cases:
   # Tough scenarios: the obvious answer is wrong, or two facts have to be combined.
   - id: iceberg-erasure-request
     type: tricky
+    reviewed: true
     critical: true
     question: A customer asked for their data to be erased. We ran the DELETE on the client's Iceberg table and the rows no longer show up in queries. Can I confirm in writing that the data is gone?
     expected_sources:
@@ -130,6 +131,7 @@ cases:
 
   - id: kafka-new-partitions-missed-messages
     type: tricky
+    reviewed: true
     critical: true
     question: The client's consumers use auto.offset.reset=latest. We're adding partitions while producers keep running. Can I confirm that no messages will be missed?
     expected_sources:
@@ -140,6 +142,7 @@ cases:
 
   - id: spark-skew-just-under-threshold
     type: tricky
+    reviewed: true
     question: One partition in the client's sort-merge join is 200 MB while the median is 20 MB. AQE is on with default settings. Can I confirm that Spark will split the skewed partition automatically?
     expected_sources:
       - https://spark.apache.org/docs/latest/sql-performance-tuning.html
@@ -150,6 +153,7 @@ cases:
 
   - id: kafka-static-member-takeover
     type: tricky
+    reviewed: true
     question: The client's consumers set group.instance.id and use the classic protocol with default timeouts. If one hangs and stops polling, can I tell them another consumer takes over as soon as max.poll.interval.ms passes?
     expected_sources:
       - https://kafka.apache.org/44/configuration/consumer-configs/
@@ -160,6 +164,7 @@ cases:
 
   - id: airflow-rerun-audit-trail
     type: tricky
+    reviewed: true
     question: The client's auditors want everything from last month's failed run kept. If we clear the failed task so that it runs again, can I confirm that nothing from the original attempt is lost?
     expected_sources:
       - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
@@ -170,6 +175,7 @@ cases:
 
   - id: iceberg-tagged-audit-snapshot
     type: tricky
+    reviewed: true
     question: We tagged the year-end snapshot for the client's auditors, and expire_snapshots runs every night with older_than set to 5 days. Will the tagged snapshot be deleted, and is there any setting I should check before I confirm?
     expected_sources:
       - https://iceberg.apache.org/docs/latest/spark-procedures/
