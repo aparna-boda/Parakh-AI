@@ -6,17 +6,17 @@
 
 > **Status: early work in progress.** Today you can write a test suite, run it against an AI app and score the answers with rule checks. The AI judge and the CI gate come next.
 
-## First result
+## First results
 
-[Ask-Archie](https://github.com/aparna-boda/Ask-Archie), my documentation assistant, passed the rule checks on **12 of 16 cases** ([full report](suites/ask_archie/results/2026-12-29-baseline.md), one run on 29 Dec 2026):
+[Ask-Archie](https://github.com/aparna-boda/Ask-Archie), my documentation assistant, on 16 questions a data engineer might check before confirming something to a client:
 
-| Check | Passed |
-|---|---|
-| Found the right page | 13 of 14 |
-| Answered or refused correctly | 14 of 16 |
-| Cited its sources properly | 10 of 12 |
+| Version | Cases passed | Citations |
+|---|---|---|
+| Baseline | 12 of 16 | 10 of 12 |
+| After fixing citations | 15 of 16 | 13 of 13 |
+| After also searching each tool separately | 14 of 16 | 12 of 12 |
 
-Rule checks don't judge whether an answer is factually right. That is the AI judge's job in v0.2, once it has been tested against human ratings.
+The numbers need care. The citation fix worked, the second change didn't fix its target case, and the drop from 15 to 14 is one case that changes from run to run. One of the passes is also a wrong answer that rule checks can't catch, which is why an AI judge comes next. [What really changed](suites/ask_archie/results/README.md).
 
 ## The problem
 
