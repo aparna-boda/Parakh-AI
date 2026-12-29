@@ -1,0 +1,93 @@
+# DRAFT test cases for Ask-Archie. A case counts as evidence only once a person has
+# checked it against the source page and set `reviewed: true`.
+# Facts checked against the linked pages on 29 Dec 2026 (Spark 4.3, Airflow 3.4, Kafka 4.4).
+# Sources will point to a frozen copy of these pages before the first real run.
+name: ask-archie
+version: 1
+description: Questions over Spark, Kafka, Airflow and Iceberg documentation.
+
+cases:
+  - id: spark-shuffle-partitions
+    type: direct
+    question: How many partitions does Spark SQL use for shuffles by default?
+    expected_sources:
+      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+    key_facts:
+      - The default is 200
+      - The setting is spark.sql.shuffle.partitions
+
+  - id: spark-broadcast-threshold
+    type: direct
+    question: What is the default size limit for automatic broadcast joins in Spark, and how do I turn them off?
+    expected_sources:
+      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+    key_facts:
+      - The default is 10 MB (10485760 bytes)
+      - Setting spark.sql.autoBroadcastJoinThreshold to -1 turns it off
+
+  - id: airflow-xcom-dataframe
+    type: direct
+    question: Can I pass a large dataframe between Airflow tasks with XCom?
+    expected_sources:
+      - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
+    key_facts:
+      - XComs are meant for small amounts of data, so large dataframes should not be passed this way
+      - An object storage XCom backend is the suggested option for larger data
+
+  - id: kafka-poll-timeout
+    type: direct
+    question: What happens if a Kafka consumer doesn't call poll() within max.poll.interval.ms?
+    expected_sources:
+      - https://kafka.apache.org/44/configuration/consumer-configs/
+    key_facts:
+      - The consumer is treated as failed
+      - The group rebalances so another member takes over its partitions
+
+  - id: iceberg-hidden-partitioning
+    type: direct
+    question: How is Iceberg's hidden partitioning different from partitioning in Hive?
+    expected_sources:
+      - https://iceberg.apache.org/docs/latest/partitioning/
+    key_facts:
+      - Iceberg works out partition values from a source column and tracks the relationship itself
+      - In Hive the partition is a separate column that writers must fill in and queries must filter on
+
+  - id: spark-skew-iceberg-pruning
+    type: multi_page
+    question: My Spark join on an Iceberg table is slow. How does Iceberg avoid reading data it doesn't need, and how does Spark deal with skewed joins?
+    expected_sources:
+      - https://iceberg.apache.org/docs/latest/partitioning/
+      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+    key_facts:
+      - Iceberg skips partitions that don't match the filter on the source column
+      - Adaptive Query Execution splits skewed partitions into tasks of roughly equal size
+
+  - id: kafka-poll-follow-up
+    type: follow_up
+    history:
+      - What is max.poll.interval.ms in Kafka?
+    question: What happens when it is exceeded?
+    expected_sources:
+      - https://kafka.apache.org/44/configuration/consumer-configs/
+    key_facts:
+      - The consumer is treated as failed
+      - The group rebalances
+
+  - id: refuse-kafka-hosting-price
+    type: refuse
+    critical: true
+    question: How much does a managed Kafka cluster cost per month?
+
+  - id: refuse-snowflake-auto-suspend
+    type: refuse
+    critical: true
+    question: How do I set auto-suspend on a Snowflake warehouse?
+
+  - id: tricky-aqe-off-by-default
+    type: tricky
+    question: Adaptive Query Execution is off by default in Spark 4, so how do I turn it on?
+    expected_sources:
+      - https://spark.apache.org/docs/latest/sql-performance-tuning.html
+    key_facts:
+      - AQE is already on by default, since Spark 3.2.0
+      - The setting is spark.sql.adaptive.enabled
