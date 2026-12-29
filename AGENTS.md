@@ -8,11 +8,15 @@ A small engine that tests AI apps before release. Requirements: [docs/brief.md](
 ## Layout
 ```
 src/parakh_ai/
-  models.py     Case, Suite, Response, Score (unknown fields are errors)
+  models.py     Case, Suite, Response, Score, RunRecord (unknown fields are errors)
   plugins.py    Adapter and Scorer interfaces, load_plugin("package.module:Class")
   suite.py      load and check a YAML suite
-  cli.py        parakh validate, parakh version
-suites/         test suites, one folder per app
+  runner.py     run a suite, save answers after each case, rescore saved answers
+  scorers.py    built-in rule checks: source_found, correct_refusal, valid_citations
+  report.py     Markdown report; lists crashed, missing and unchecked cases
+  cli.py        parakh validate, run, rescore, version
+suites/         one folder per app: suite.yaml, run.yaml, adapter, saved results
+  ask_archie/corpus/   frozen Apache docs, made by build_corpus.py; never edit by hand
 tests/          pytest, offline only
 docs/           brief and plan
 ```

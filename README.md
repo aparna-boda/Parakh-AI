@@ -4,7 +4,19 @@
 
 **Know whether your AI got better or worse before you ship it.** *Parakh* means "to examine quality".
 
-> **Status: early work in progress.** Today you can write and validate test suites and define plug-ins. Running, scoring and the CI gate come next. There are no results to show yet.
+> **Status: early work in progress.** Today you can write a test suite, run it against an AI app and score the answers with rule checks. The AI judge and the CI gate come next.
+
+## First result
+
+[Ask-Archie](https://github.com/aparna-boda/Ask-Archie), my documentation assistant, passed the rule checks on **12 of 16 cases** ([full report](suites/ask_archie/results/2026-12-29-baseline.md), one run on 29 Dec 2026):
+
+| Check | Passed |
+|---|---|
+| Found the right page | 13 of 14 |
+| Answered or refused correctly | 14 of 16 |
+| Cited its sources properly | 10 of 12 |
+
+Rule checks don't judge whether an answer is factually right. That is the AI judge's job in v0.2, once it has been tested against human ratings.
 
 ## The problem
 
@@ -33,6 +45,8 @@ pip install -e ".[dev]"          # Python 3.11+
 parakh validate suites/ask_archie/suite.yaml
 ```
 
+To test your own app, write an adapter (one class with a `run` method), point a [run file](suites/ask_archie/run.yaml) at it and use `parakh run run.yaml`. `parakh rescore` scores saved answers again without calling the AI. The Ask-Archie test runs from the **Test Ask-Archie** workflow and needs a `GROQ_API_KEY` secret.
+
 A test case looks like this:
 
 ```yaml
@@ -52,15 +66,15 @@ A test case looks like this:
 | Version | What it adds | Status |
 |---|---|---|
 | Setup | Suite format, validation, plug-in design | Done |
-| v0.1 | Runner, rule-based scorers, report; first baseline for [Ask-Archie](https://github.com/aparna-boda/Ask-Archie) | Next |
-| v0.2 | AI judge, calibration against human ratings, case-by-case CI gate | Planned |
+| v0.1 | Runner, rule-based scorers, report; first baseline for [Ask-Archie](https://github.com/aparna-boda/Ask-Archie) | Working, 16 of 40 cases |
+| v0.2 | AI judge, calibration against human ratings, case-by-case CI gate | Next |
 | Later | PII, SQL conversion and agent checks, each added when a real project needs it | Planned |
 
 More detail: [one-page brief](docs/brief.md) · [plan](docs/plan.md)
 
 ## Why not promptfoo, DeepEval or Ragas?
 
-They are good tools with far more features, and Parakh-AI borrows ideas from them. This is my own approach to a known problem, proven on my own projects. A fair comparison, based on trying them on the same questions, will be added here before v0.1.
+They are good tools with far more features, and Parakh-AI borrows ideas from them. This is my own approach to a known problem, tested on my own projects. A fair comparison, based on trying them on the same questions, will be added here.
 
 ---
 
