@@ -47,7 +47,6 @@ class ArchieAdapter:
         from chat.llm import generate
         from chat.memory import ConversationMemory
         from groq import Groq
-        from retrieval.reranker import rerank
         from retrieval.searcher import load_config, search
 
         self.config = load_config()
@@ -55,7 +54,6 @@ class ArchieAdapter:
         self.asked = False
         self.new_memory = ConversationMemory
         self.answer_question = answer_question
-        self.rerank = rerank
         self.search = partial(search, client=self._build_index(Path(corpus), Path(cache)))
         # Wait and retry when the free tier's per-minute limit is reached.
         self.generate = partial(generate, client=Groq(max_retries=6))
@@ -92,21 +90,14 @@ class ArchieAdapter:
         if self.asked:
             time.sleep(self.wait)
         self.asked = True
-        used: list[dict] = []
-
-        def rerank_and_remember(query, candidates, config):
-            used[:] = self.rerank(query, candidates, config)
-            return used
-
         result = self.answer_question(
             question,
             memory,
             self.config,
             search_fn=self.search,
-            rerank_fn=rerank_and_remember,
             generate_fn=self.generate,
         )
-        return result.answer, used
+        return result.answer, result.chunks
 
     def run(self, case: Case) -> Response:
         memory = self.new_memory()
