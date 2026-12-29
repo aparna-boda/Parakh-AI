@@ -224,3 +224,4 @@ __marimo__/
 
 # Parakh-AI run output
 runs/
+.cache/

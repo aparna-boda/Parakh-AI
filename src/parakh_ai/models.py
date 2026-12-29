@@ -1,6 +1,7 @@
 """The data passed between suites, adapters and scorers."""
 
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -83,3 +84,29 @@ class Score(Strict):
 
     passed: bool
     reason: str = Field(min_length=1)
+
+
+class CaseResult(Strict):
+    """Everything known about one case in one run."""
+
+    case_id: str
+    response: Response | None = None
+    error: str | None = None  # the adapter or a scorer crashed
+    scores: dict[str, Score] = {}
+    seconds: float = 0
+
+    @property
+    def passed(self) -> bool:
+        """A crash, or a case that nothing checked, is never a pass."""
+        return not self.error and bool(self.scores) and all(s.passed for s in self.scores.values())
+
+
+class RunRecord(Strict):
+    """A saved run. It holds the answers, so it can be scored again without calling the AI."""
+
+    suite: str
+    suite_version: int
+    started_at: str
+    parakh_version: str
+    config: dict[str, Any]
+    results: list[CaseResult] = []

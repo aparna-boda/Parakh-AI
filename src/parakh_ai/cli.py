@@ -1,11 +1,17 @@
 """Command line."""
 
+import sys
 from collections import Counter
 from pathlib import Path
 
 import typer
+from pydantic import ValidationError
 
 from parakh_ai import __version__
+from parakh_ai.models import RunRecord, Suite
+from parakh_ai.plugins import Adapter, PluginError, load_plugin
+from parakh_ai.report import problems, render
+from parakh_ai.runner import RunError, load_config, load_scorers, rescore, run_suite
 from parakh_ai.suite import SuiteError, load_suite
 
 app = typer.Typer(help="Know whether your AI got better or worse before you ship it.")
@@ -38,3 +44,65 @@ def validate(
         typer.echo(f"Waiting for human review: {', '.join(waiting)}")
         if require_reviewed:
             raise typer.Exit(1)
+
+
+def _fail(exc: Exception) -> typer.Exit:
+    typer.echo(str(exc), err=True)
+    return typer.Exit(1)
+
+
+def _save(record: RunRecord, out: Path) -> None:
+    (out / "run.json").write_text(record.model_dump_json(indent=2), encoding="utf-8")
+
+
+def _finish(record: RunRecord, suite: Suite, out: Path) -> None:
+    """Write the report. Exit with 1 if any case has no usable result."""
+    _save(record, out)
+    report = render(record, suite)
+    (out / "report.md").write_text(report, encoding="utf-8")
+    typer.echo(report.splitlines()[0].removeprefix("# "))
+    typer.echo(f"Report: {out / 'report.md'}")
+    bad = problems(record, suite)
+    if bad:
+        typer.echo("Incomplete run:\n  " + "\n  ".join(bad), err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def run(
+    config: Path,
+    out: Path = typer.Option(Path("runs/latest"), help="Folder for run.json and report.md."),
+) -> None:
+    """Ask every question, save the answers and score them.
+
+    Checks that fail are shown in the report but don't change the exit code yet;
+    the pass/fail gate comes in v0.2. A crash or a missing case does exit with 1.
+    """
+    sys.path.insert(0, str(config.parent.resolve()))  # plug-ins can sit next to the config
+    try:
+        settings, suite = load_config(config)
+        scorers = load_scorers(settings)
+        adapter = load_plugin(settings.adapter.path, Adapter, **settings.adapter.options)
+    except (RunError, PluginError) as exc:
+        raise _fail(exc) from None
+    out.mkdir(parents=True, exist_ok=True)
+    record = run_suite(settings, suite, adapter, scorers, save=lambda r: _save(r, out))
+    _finish(record, suite, out)
+
+
+@app.command("rescore")
+def rescore_command(
+    run_file: Path,
+    config: Path,
+    out: Path = typer.Option(Path("runs/rescored"), help="Folder for run.json and report.md."),
+) -> None:
+    """Score saved answers again without calling the AI."""
+    sys.path.insert(0, str(config.parent.resolve()))
+    try:
+        settings, suite = load_config(config)
+        saved = RunRecord.model_validate_json(run_file.read_text(encoding="utf-8"))
+        record = rescore(saved, suite, load_scorers(settings))
+    except (RunError, PluginError, OSError, ValidationError) as exc:
+        raise _fail(exc) from None
+    out.mkdir(parents=True, exist_ok=True)
+    _finish(record, suite, out)

@@ -1,0 +1,154 @@
+# Frozen documentation snapshot. Made by build_corpus.py; don't edit by hand.
+# Text is copied from the Apache projects below under the Apache License 2.0. Changes:
+# page headers, HTML tags and licence comments were removed; wording is unchanged.
+sources:
+  spark:
+    tool: Apache Spark
+    repo: https://github.com/apache/spark
+    version: v4.3.0
+    commit: 98bc0212c94705434471627068f41e374ccab143
+    licence: Apache-2.0
+  kafka-site:
+    tool: Apache Kafka
+    repo: https://github.com/apache/kafka-site
+    version: markdown branch, docs for 4.4
+    commit: 2eb08bf6c241bf6d1df952ef9bea1c6532d82b3a
+    licence: Apache-2.0
+  airflow:
+    tool: Apache Airflow
+    repo: https://github.com/apache/airflow
+    version: 3.4.1
+    commit: d598b0dce41b5718769a4162c76da183246ab84b
+    licence: Apache-2.0
+  iceberg:
+    tool: Apache Iceberg
+    repo: https://github.com/apache/iceberg
+    version: apache-iceberg-1.12.0
+    commit: 212aa894e919ff9fdf89160da4aadcbe6858ac01
+    licence: Apache-2.0
+pages:
+- file: spark/sql-performance-tuning.txt
+  tool: Apache Spark
+  title: Sql Performance Tuning
+  url: https://spark.apache.org/docs/latest/sql-performance-tuning.html
+  source: docs/sql-performance-tuning.md
+- file: spark/tuning.txt
+  tool: Apache Spark
+  title: Tuning
+  url: https://spark.apache.org/docs/latest/tuning.html
+  source: docs/tuning.md
+- file: spark/job-scheduling.txt
+  tool: Apache Spark
+  title: Job Scheduling
+  url: https://spark.apache.org/docs/latest/job-scheduling.html
+  source: docs/job-scheduling.md
+- file: spark/cluster-overview.txt
+  tool: Apache Spark
+  title: Cluster Overview
+  url: https://spark.apache.org/docs/latest/cluster-overview.html
+  source: docs/cluster-overview.md
+- file: spark/sql-data-sources-parquet.txt
+  tool: Apache Spark
+  title: Sql Data Sources Parquet
+  url: https://spark.apache.org/docs/latest/sql-data-sources-parquet.html
+  source: docs/sql-data-sources-parquet.md
+- file: kafka-site/basic-kafka-operations.txt
+  tool: Apache Kafka
+  title: Basic Kafka Operations
+  url: https://kafka.apache.org/44/operations/basic-kafka-operations/
+  source: content/en/44/operations/basic-kafka-operations.md
+- file: kafka-site/consumer-rebalance-protocol.txt
+  tool: Apache Kafka
+  title: Consumer Rebalance Protocol
+  url: https://kafka.apache.org/44/operations/consumer-rebalance-protocol/
+  source: content/en/44/operations/consumer-rebalance-protocol.md
+- file: kafka-site/design.txt
+  tool: Apache Kafka
+  title: Design
+  url: https://kafka.apache.org/44/design/design/
+  source: content/en/44/design/design.md
+- file: kafka-site/introduction.txt
+  tool: Apache Kafka
+  title: Introduction
+  url: https://kafka.apache.org/44/getting-started/introduction/
+  source: content/en/44/getting-started/introduction.md
+- file: kafka-site/consumer_config.txt
+  tool: Apache Kafka
+  title: Consumer Config
+  url: https://kafka.apache.org/44/configuration/consumer-configs/
+  source: content/en/44/generated/consumer_config.html
+- file: kafka-site/producer_config.txt
+  tool: Apache Kafka
+  title: Producer Config
+  url: https://kafka.apache.org/44/configuration/producer-configs/
+  source: content/en/44/generated/producer_config.html
+- file: airflow/dag-run.txt
+  tool: Apache Airflow
+  title: Dag Run
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
+  source: airflow-core/docs/core-concepts/dag-run.rst
+- file: airflow/xcoms.txt
+  tool: Apache Airflow
+  title: Xcoms
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/xcoms.html
+  source: airflow-core/docs/core-concepts/xcoms.rst
+- file: airflow/backfill.txt
+  tool: Apache Airflow
+  title: Backfill
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html
+  source: airflow-core/docs/core-concepts/backfill.rst
+- file: airflow/tasks.txt
+  tool: Apache Airflow
+  title: Tasks
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html
+  source: airflow-core/docs/core-concepts/tasks.rst
+- file: airflow/dags.txt
+  tool: Apache Airflow
+  title: Dags
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html
+  source: airflow-core/docs/core-concepts/dags.rst
+- file: airflow/overview.txt
+  tool: Apache Airflow
+  title: Overview
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html
+  source: airflow-core/docs/core-concepts/overview.rst
+- file: airflow/variables.txt
+  tool: Apache Airflow
+  title: Variables
+  url: https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/variables.html
+  source: airflow-core/docs/core-concepts/variables.rst
+- file: iceberg/evolution.txt
+  tool: Apache Iceberg
+  title: Evolution
+  url: https://iceberg.apache.org/docs/latest/evolution/
+  source: docs/docs/evolution.md
+- file: iceberg/maintenance.txt
+  tool: Apache Iceberg
+  title: Maintenance
+  url: https://iceberg.apache.org/docs/latest/maintenance/
+  source: docs/docs/maintenance.md
+- file: iceberg/partitioning.txt
+  tool: Apache Iceberg
+  title: Partitioning
+  url: https://iceberg.apache.org/docs/latest/partitioning/
+  source: docs/docs/partitioning.md
+- file: iceberg/spark-procedures.txt
+  tool: Apache Iceberg
+  title: Spark Procedures
+  url: https://iceberg.apache.org/docs/latest/spark-procedures/
+  source: docs/docs/spark-procedures.md
+- file: iceberg/branching.txt
+  tool: Apache Iceberg
+  title: Branching
+  url: https://iceberg.apache.org/docs/latest/branching/
+  source: docs/docs/branching.md
+- file: iceberg/configuration.txt
+  tool: Apache Iceberg
+  title: Configuration
+  url: https://iceberg.apache.org/docs/latest/configuration/
+  source: docs/docs/configuration.md
+- file: iceberg/reliability.txt
+  tool: Apache Iceberg
+  title: Reliability
+  url: https://iceberg.apache.org/docs/latest/reliability/
+  source: docs/docs/reliability.md

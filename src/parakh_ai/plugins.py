@@ -19,11 +19,11 @@ class Adapter(Protocol):
 
 @runtime_checkable
 class Scorer(Protocol):
-    """Checks one thing about a response."""
+    """Checks one thing about a response. Return None when the check doesn't apply to the case."""
 
     name: str
 
-    def score(self, case: Case, response: Response) -> Score: ...
+    def score(self, case: Case, response: Response) -> Score | None: ...
 
 
 class PluginError(ValueError):
