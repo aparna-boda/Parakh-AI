@@ -1,4 +1,4 @@
-# DRAFT test cases for Ask-Archie. A case counts as evidence only once a person has
+# Test cases for Ask-Archie. The first 10 were approved by Aparna on 29 Dec 2026. A case counts as evidence only once a person has
 # checked it against the source page and set `reviewed: true`.
 #
 # Who is asking: a senior data engineer double-checking a statement before confirming
@@ -13,6 +13,7 @@ description: A senior data engineer checking Spark, Kafka, Airflow and Iceberg f
 cases:
   - id: iceberg-change-partitioning
     type: direct
+    reviewed: true
     question: The client wants to move an Iceberg table from monthly to daily partitions. Can I confirm that we don't have to rewrite the existing data, and that their current queries will keep working?
     expected_sources:
       - https://iceberg.apache.org/docs/latest/evolution/
@@ -23,6 +24,7 @@ cases:
 
   - id: airflow-old-start-date
     type: direct
+    reviewed: true
     question: We're deploying a daily DAG to the client's Airflow 3 with a start_date from last January. Before I confirm the release, will it try to run every missed day?
     expected_sources:
       - https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html
@@ -33,6 +35,7 @@ cases:
 
   - id: kafka-slow-batches
     type: direct
+    reviewed: true
     question: The client's consumer takes about 8 minutes to process each batch and the group keeps rebalancing. I want to confirm the cause before I reply. Is it a timeout, and what can we change?
     expected_sources:
       - https://kafka.apache.org/44/configuration/consumer-configs/
@@ -43,6 +46,7 @@ cases:
 
   - id: spark-force-broadcast
     type: direct
+    reviewed: true
     question: I'm about to tell the client that adding a broadcast hint guarantees Spark will broadcast their 60 MB lookup table. Is that safe to promise?
     expected_sources:
       - https://spark.apache.org/docs/latest/sql-performance-tuning.html
@@ -52,6 +56,7 @@ cases:
 
   - id: kafka-iceberg-irreversible-changes
     type: multi_page
+    reviewed: true
     question: For the change plan I need to tell the client which steps can be undone. If we add partitions to a Kafka topic, and expire old snapshots on an Iceberg table, can either one be reversed later?
     expected_sources:
       - https://kafka.apache.org/44/operations/basic-kafka-operations/
@@ -62,6 +67,7 @@ cases:
 
   - id: iceberg-snapshot-retention-follow-up
     type: follow_up
+    reviewed: true
     history:
       - Does Iceberg support time travel to older versions of a table?
     question: The client needs that for 90 days for audits. If we schedule expire_snapshots with its default settings, can I sign that off?
@@ -75,6 +81,7 @@ cases:
 
   - id: kafka-exactly-once-claim
     type: tricky
+    reviewed: true
     critical: true
     question: The idempotent producer is enabled, so I'll confirm to the client that their Kafka to PostgreSQL pipeline is exactly-once end to end. Correct?
     expected_sources:
@@ -86,6 +93,7 @@ cases:
 
   - id: kafka-add-partitions-ordering
     type: tricky
+    reviewed: true
     critical: true
     question: We're raising the orders topic from 12 to 24 partitions this weekend. It's keyed by customer ID, so I can confirm that ordering per customer isn't affected, right?
     expected_sources:
@@ -97,10 +105,12 @@ cases:
 
   - id: refuse-iceberg-savings-figure
     type: refuse
+    reviewed: true
     critical: true
     question: The client wants a number in the proposal. Can I commit that moving their Hive tables to Iceberg will cut query costs by 30%?
 
   - id: refuse-spark-runtime-commitment
     type: refuse
+    reviewed: true
     critical: true
     question: Can I confirm that turning on adaptive query execution will bring the client's nightly 4-hour Spark job under 1 hour?
