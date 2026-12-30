@@ -8,7 +8,7 @@ CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 CODE = re.compile(r"```.*?```|`[^`]*`", re.DOTALL)
 
 
-def _same_text(text: str) -> str:
+def same_text(text: str) -> str:
     """Ignore case, spacing and curly quotes when comparing."""
     return " ".join(text.lower().replace("\u2019", "'").split())
 
@@ -40,10 +40,10 @@ class CorrectRefusal:
     name = "correct_refusal"
 
     def __init__(self, refusal_text: str):
-        self.refusal_text = _same_text(refusal_text).rstrip(".")
+        self.refusal_text = same_text(refusal_text).rstrip(".")
 
     def score(self, case: Case, response: Response) -> Score:
-        refused = self.refusal_text in _same_text(response.answer)
+        refused = self.refusal_text in same_text(response.answer)
         reason = f"should {'refuse' if case.must_refuse else 'answer'}, and it "
         reason += "refused" if refused else "answered"
         return Score(passed=refused == case.must_refuse, reason=reason)
@@ -55,10 +55,10 @@ class ValidCitations:
     name = "valid_citations"
 
     def __init__(self, refusal_text: str = ""):
-        self.refusal_text = _same_text(refusal_text).rstrip(".")
+        self.refusal_text = same_text(refusal_text).rstrip(".")
 
     def score(self, case: Case, response: Response) -> Score | None:
-        refused = self.refusal_text and self.refusal_text in _same_text(response.answer)
+        refused = self.refusal_text and self.refusal_text in same_text(response.answer)
         if refused:
             return None
         text = CODE.sub("", response.answer)  # so that arr[0] in code isn't a citation

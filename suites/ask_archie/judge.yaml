@@ -1,0 +1,28 @@
+# Adds the AI judge. Used by .github/workflows/judge.yml to score saved answers again.
+suite: suite.yaml
+
+adapter:
+  path: archie_adapter:ArchieAdapter
+  options:
+    archie_path: ../Ask-Archie  # relative to the folder you run the command from
+    corpus: suites/ask_archie/corpus
+    cache: .cache/archie
+    seconds_between_questions: 45  # stay inside the free Groq limits
+
+scorers:
+  - path: parakh_ai.scorers:SourceFound
+  - path: parakh_ai.scorers:CorrectRefusal
+    options: &refusal
+      refusal_text: I don't have enough information in the indexed documentation to answer this accurately.
+  - path: parakh_ai.scorers:ValidCitations
+    options: *refusal
+  - path: parakh_ai.judge:KeyFactsJudge
+    options:
+      <<: *refusal
+      # Not from the company whose model writes Archie's answers.
+      model: qwen/qwen3.8-27b
+      base_url: https://api.groq.com/openai/v1
+      api_key_env: GROQ_API_KEY
+      extra_body: {reasoning_format: hidden}
+      seconds_between_calls: 25  # stay inside the free Groq limits
+      advisory: true  # until `parakh calibrate` says it can be trusted

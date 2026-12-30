@@ -84,6 +84,7 @@ class Score(Strict):
 
     passed: bool
     reason: str = Field(min_length=1)
+    advisory: bool = False  # shown in the report, but never decides whether a case passes
 
 
 class CaseResult(Strict):
@@ -98,7 +99,8 @@ class CaseResult(Strict):
     @property
     def passed(self) -> bool:
         """A crash, or a case that nothing checked, is never a pass."""
-        return not self.error and bool(self.scores) and all(s.passed for s in self.scores.values())
+        deciding = [score for score in self.scores.values() if not score.advisory]
+        return not self.error and bool(deciding) and all(score.passed for score in deciding)
 
 
 class RunRecord(Strict):

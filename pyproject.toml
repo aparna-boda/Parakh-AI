@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
+judge = ["openai>=1.40"]
 
 [project.scripts]
 parakh = "parakh_ai.cli:app"

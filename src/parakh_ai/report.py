@@ -15,7 +15,7 @@ def problems(record: RunRecord, suite: Suite) -> list[str]:
             found.append(f"{case.id}: {MISSING}")
         elif result.error:
             found.append(f"{case.id}: {result.error}")
-        elif not result.scores:
+        elif all(score.advisory for score in result.scores.values()):
             found.append(f"{case.id}: no check applied to it")
     return found
 
@@ -35,6 +35,8 @@ def _quote(text: str) -> str:
 def render(record: RunRecord, suite: Suite) -> str:
     results = {result.case_id: result for result in record.results}
     checks = sorted({name for result in record.results for name in result.scores})
+    advisory = {n for r in record.results for n, score in r.scores.items() if score.advisory}
+    label = {name: f"{name} (advisory)" if name in advisory else name for name in checks}
     passed = sum(1 for case in suite.cases if case.id in results and results[case.id].passed)
     bad = problems(record, suite)
 
@@ -49,15 +51,23 @@ def render(record: RunRecord, suite: Suite) -> str:
         ),
         "",
     ]
+    if advisory:
+        lines += [
+            (
+                "Advisory checks are shown but don't decide whether a case passes, because they "
+                "haven't been tested against human ratings yet."
+            ),
+            "",
+        ]
     if bad:
         lines += ["**Incomplete run:**", "", *(f"- {_cell(item)}" for item in bad), ""]
 
     lines += ["| Check | Passed | Applied to |", "|---|---|---|"]
     for name in checks:
         scores = [r.scores[name] for r in record.results if name in r.scores]
-        lines.append(f"| {name} | {sum(s.passed for s in scores)} | {len(scores)} |")
+        lines.append(f"| {label[name]} | {sum(s.passed for s in scores)} | {len(scores)} |")
 
-    header = ["Case", "Type", *checks, "Result"]
+    header = ["Case", "Type", *label.values(), "Result"]
     lines += ["", f"| {' | '.join(header)} |", "|---" * len(header) + "|"]
     for case in suite.cases:
         result = results.get(case.id)

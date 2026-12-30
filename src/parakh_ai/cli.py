@@ -5,9 +5,12 @@ from collections import Counter
 from pathlib import Path
 
 import typer
+import yaml
 from pydantic import ValidationError
 
 from parakh_ai import __version__
+from parakh_ai.calibrate import Ratings, calibrate
+from parakh_ai.judge import JudgeError
 from parakh_ai.models import RunRecord, Suite
 from parakh_ai.plugins import Adapter, PluginError, load_plugin
 from parakh_ai.report import problems, render
@@ -83,7 +86,7 @@ def run(
         settings, suite = load_config(config)
         scorers = load_scorers(settings)
         adapter = load_plugin(settings.adapter.path, Adapter, **settings.adapter.options)
-    except (RunError, PluginError) as exc:
+    except (RunError, PluginError, JudgeError) as exc:
         raise _fail(exc) from None
     out.mkdir(parents=True, exist_ok=True)
     record = run_suite(settings, suite, adapter, scorers, save=lambda r: _save(r, out))
@@ -102,7 +105,29 @@ def rescore_command(
         settings, suite = load_config(config)
         saved = RunRecord.model_validate_json(run_file.read_text(encoding="utf-8"))
         record = rescore(saved, suite, load_scorers(settings))
-    except (RunError, PluginError, OSError, ValidationError) as exc:
+    except (RunError, PluginError, JudgeError, OSError, ValidationError) as exc:
         raise _fail(exc) from None
     out.mkdir(parents=True, exist_ok=True)
     _finish(record, suite, out)
+
+
+@app.command("calibrate")
+def calibrate_command(run_file: Path, ratings_file: Path) -> None:
+    """Compare the AI judge with a person's ratings of the same answers.
+
+    Exits with 1 if the judge doesn't agree often enough to be trusted.
+    """
+    try:
+        record = RunRecord.model_validate_json(run_file.read_text(encoding="utf-8"))
+        ratings = Ratings.model_validate(yaml.safe_load(ratings_file.read_text(encoding="utf-8")))
+        result = calibrate(record, ratings)
+    except (OSError, yaml.YAMLError, ValueError) as exc:
+        raise _fail(exc) from None
+    kappa = "can't be calculated" if result.kappa is None else f"{result.kappa:.2f}"
+    typer.echo(f"Compared {result.compared} answers rated by {ratings.rated_by}")
+    typer.echo(f"Agreement: {result.agreement:.0%} · Cohen's kappa: {kappa}")
+    for line in result.disagreements:
+        typer.echo(f"  {line}")
+    typer.echo("Trusted: yes" if result.trusted else "Trusted: no, keep the judge advisory")
+    if not result.trusted:
+        raise typer.Exit(1)
