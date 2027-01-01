@@ -4,7 +4,7 @@
 
 **Know whether your AI got better or worse before you ship it.** *Parakh* means "to examine quality".
 
-> **Status: early work in progress.** Today you can write a test suite, run it against an AI app and score the answers with rule checks. The AI judge and the CI gate come next.
+> **Status: working, still early.** You can write a test suite, run it against an AI app, score the answers with rule checks, and block a change that makes them worse. An experimental AI judge is included, but it doesn't decide anything because it isn't reliable enough yet.
 
 ## First results
 
@@ -17,6 +17,8 @@
 | After also searching each tool separately | 14 of 16 | 12 of 12 |
 
 The numbers need care. The citation fix worked, the second change didn't fix its target case, and the drop from 15 to 14 is one case that changes from run to run. One of the passes is also a wrong answer that rule checks can't catch, which is why an AI judge comes next. [What really changed](suites/ask_archie/results/README.md).
+
+**The gate works.** I raised one search setting in Ask-Archie, a change that looks harmless. The score fell to 8 of 16 and the gate [blocked it](suites/ask_archie/results/2027-01-01-gate-test.md). The unchanged version passed.
 
 ## The problem
 
@@ -45,7 +47,7 @@ pip install -e ".[dev]"          # Python 3.11+
 parakh validate suites/ask_archie/suite.yaml
 ```
 
-To test your own app, write an adapter (one class with a `run` method), point a [run file](suites/ask_archie/run.yaml) at it and use `parakh run run.yaml`. `parakh rescore` scores saved answers again without calling the AI. The Ask-Archie test runs from the **Test Ask-Archie** workflow and needs a `GROQ_API_KEY` secret.
+To test your own app, write an adapter (one class with a `run` method), point a [run file](suites/ask_archie/run.yaml) at it and use `parakh run run.yaml`. `parakh rescore` scores saved answers again without calling the AI. `parakh gate` compares a run with the last accepted one and exits with 1 if it must not be released. The Ask-Archie test runs from the **Test Ask-Archie** workflow and needs a `GROQ_API_KEY` secret.
 
 A test case looks like this:
 
@@ -67,7 +69,7 @@ A test case looks like this:
 |---|---|---|
 | Setup | Suite format, validation, plug-in design | Done |
 | v0.1 | Runner, rule-based scorers, report; first baseline for [Ask-Archie](https://github.com/aparna-boda/Ask-Archie) | Working, 16 of 40 cases |
-| v0.2 | AI judge, calibration against human ratings, case-by-case CI gate | Next |
+| v0.2 | Case-by-case gate (done); AI judge, calibrated against human ratings (experimental: the free model tried so far missed false claims) | In progress |
 | Later | PII, SQL conversion and agent checks, each added when a real project needs it | Planned |
 
 More detail: [one-page brief](docs/brief.md) · [plan](docs/plan.md)

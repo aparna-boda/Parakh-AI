@@ -8,6 +8,8 @@ Same 16 cases, model and frozen docs each time. One run per version.
 | [Citation fix](2026-12-29-citation-fix.md) | 15 of 16 | 13 of 14 | 15 of 16 | 13 of 13 |
 | [Citation fix + two-tool search](2026-12-29-two-tool-search.md) | 14 of 16 | 13 of 14 | 14 of 16 | 12 of 12 |
 
+The gate was tested on 1 Jan 2027: it passed an unchanged version and [blocked a bad setting](2027-01-01-gate-test.md).
+
 ## What really changed
 
 - **The citation fix worked.** `spark-force-broadcast` and `airflow-rerun-audit-trail` failed on citation format before and pass after, in both runs.
