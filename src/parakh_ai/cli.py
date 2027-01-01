@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from parakh_ai import __version__
 from parakh_ai.calibrate import Ratings, calibrate
+from parakh_ai.gate import Baseline, check_gate, make_baseline, render_gate
 from parakh_ai.judge import JudgeError
 from parakh_ai.models import RunRecord, Suite
 from parakh_ai.plugins import Adapter, PluginError, load_plugin
@@ -78,8 +79,8 @@ def run(
 ) -> None:
     """Ask every question, save the answers and score them.
 
-    Checks that fail are shown in the report but don't change the exit code yet;
-    the pass/fail gate comes in v0.2. A crash or a missing case does exit with 1.
+    Checks that fail are shown in the report but don't change the exit code: use
+    `parakh gate` to decide. A crash or a missing case does exit with 1.
     """
     sys.path.insert(0, str(config.parent.resolve()))  # plug-ins can sit next to the config
     try:
@@ -133,3 +134,42 @@ def calibrate_command(run_file: Path, ratings_file: Path) -> None:
     typer.echo("Trusted: yes" if result.trusted else "Trusted: no, keep the judge advisory")
     if not result.trusted:
         raise typer.Exit(1)
+
+
+def _load_run(run_file: Path, suite_file: Path) -> tuple[RunRecord, Suite]:
+    record = RunRecord.model_validate_json(run_file.read_text(encoding="utf-8"))
+    return record, load_suite(suite_file)
+
+
+@app.command("gate")
+def gate_command(run_file: Path, suite_file: Path, baseline_file: Path) -> None:
+    """Compare a run with the last accepted one. Exits with 1 if it must not be released."""
+    try:
+        record, suite = _load_run(run_file, suite_file)
+        baseline = Baseline.model_validate(
+            yaml.safe_load(baseline_file.read_text(encoding="utf-8"))
+        )
+        result = check_gate(record, suite, baseline)
+    except (OSError, yaml.YAMLError, ValueError) as exc:
+        raise _fail(exc) from None
+    typer.echo(render_gate(result, baseline))
+    if not result.passed:
+        raise typer.Exit(1)
+
+
+@app.command("accept")
+def accept_command(
+    run_file: Path,
+    suite_file: Path,
+    baseline_file: Path,
+    because: str = typer.Option(..., help="Why this run is good enough to compare with."),
+) -> None:
+    """Make a run the new baseline. Do this on purpose, never just to get past the gate."""
+    try:
+        record, suite = _load_run(run_file, suite_file)
+        baseline = make_baseline(record, suite, because)
+    except (OSError, ValueError) as exc:
+        raise _fail(exc) from None
+    text = yaml.safe_dump(baseline.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
+    baseline_file.write_text(text, encoding="utf-8")
+    typer.echo(f"Accepted the run of {record.started_at}")

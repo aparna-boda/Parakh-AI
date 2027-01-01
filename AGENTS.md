@@ -13,9 +13,12 @@ src/parakh_ai/
   suite.py      load and check a YAML suite
   runner.py     run a suite, save answers after each case, rescore saved answers
   scorers.py    built-in rule checks: source_found, correct_refusal, valid_citations
+  judge.py      AI judges, advisory only until calibrated; not used by the gate
+  calibrate.py  compare a judge with human ratings
+  gate.py       compare a run with the accepted baseline and block a bad one
   report.py     Markdown report; lists crashed, missing and unchecked cases
-  cli.py        parakh validate, run, rescore, version
-suites/         one folder per app: suite.yaml, run.yaml, adapter, saved results
+  cli.py        parakh validate, run, rescore, gate, accept, calibrate, version
+suites/         one folder per app: suite.yaml, run.yaml, baseline.yaml, adapter, saved results
   ask_archie/corpus/   frozen Apache docs, made by build_corpus.py; never edit by hand
 tests/          pytest, offline only
 docs/           brief and plan

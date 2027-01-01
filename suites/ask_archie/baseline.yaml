@@ -1,0 +1,26 @@
+# The last accepted run. See results/2026-12-29-two-tool-search.md.
+# Known problem: airflow-rerun-audit-trail and kafka-exactly-once-claim pass the rule checks,
+# but their answers mislead the reader. Rule checks can't see that.
+# iceberg-erasure-request changes from run to run; it failed in this one.
+suite: ask-archie
+suite_version: 1
+run_started_at: '2026-12-29T15:08:35+00:00'
+accepted_because: Latest Ask-Archie version when the gate was added. Passing means
+  the rule checks only.
+cases:
+  iceberg-change-partitioning: pass
+  airflow-old-start-date: pass
+  kafka-slow-batches: pass
+  spark-force-broadcast: pass
+  kafka-iceberg-irreversible-changes: fail
+  iceberg-snapshot-retention-follow-up: pass
+  kafka-exactly-once-claim: pass
+  kafka-add-partitions-ordering: pass
+  refuse-iceberg-savings-figure: pass
+  refuse-spark-runtime-commitment: pass
+  iceberg-erasure-request: fail
+  kafka-new-partitions-missed-messages: pass
+  spark-skew-just-under-threshold: pass
+  kafka-static-member-takeover: pass
+  airflow-rerun-audit-trail: pass
+  iceberg-tagged-audit-snapshot: pass

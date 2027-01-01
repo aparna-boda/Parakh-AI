@@ -59,6 +59,13 @@ jobs:
           else
             echo "No report was written"; exit 1
           fi
+      - name: Gate
+        # After a crash too: the gate then lists the cases without a result.
+        if: always()
+        working-directory: parakh
+        run: |
+          parakh gate runs/ask-archie/run.json suites/ask_archie/suite.yaml \
+            suites/ask_archie/baseline.yaml | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
