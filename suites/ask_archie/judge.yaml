@@ -17,7 +17,7 @@ scorers:
   - path: parakh_ai.scorers:ValidCitations
     options: *refusal
   - path: parakh_ai.judge:KeyFactsJudge
-    options:
+    options: &judge
       <<: *refusal
       # Not from the company whose model writes Archie's answers.
       model: qwen/qwen3.8-27b
@@ -26,3 +26,7 @@ scorers:
       extra_body: {reasoning_format: hidden}
       seconds_between_calls: 25  # stay inside the free Groq limits
       advisory: true  # until `parakh calibrate` says it can be trusted
+  - path: parakh_ai.judge:SupportedClaimsJudge
+    options:
+      <<: *judge
+      seconds_between_calls: 50  # it also reads the sources, so each call is bigger

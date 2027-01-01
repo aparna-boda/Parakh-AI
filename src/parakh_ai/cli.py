@@ -128,6 +128,8 @@ def calibrate_command(run_file: Path, ratings_file: Path) -> None:
     typer.echo(f"Agreement: {result.agreement:.0%} · Cohen's kappa: {kappa}")
     for line in result.disagreements:
         typer.echo(f"  {line}")
+    if not result.independent:
+        typer.echo("These ratings aren't independent, so they can't make the judge trusted.")
     typer.echo("Trusted: yes" if result.trusted else "Trusted: no, keep the judge advisory")
     if not result.trusted:
         raise typer.Exit(1)

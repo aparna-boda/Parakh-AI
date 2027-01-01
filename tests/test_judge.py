@@ -4,8 +4,15 @@ from types import SimpleNamespace
 import pytest
 
 from parakh_ai.calibrate import Ratings, calibrate, cohens_kappa
-from parakh_ai.judge import JudgeError, KeyFactsJudge
-from parakh_ai.models import Case, CaseResult, Response, RunRecord, Score
+from parakh_ai.judge import (
+    ClaimCheck,
+    JudgeError,
+    Judgement,
+    KeyFactsJudge,
+    SupportedClaimsJudge,
+    strict_schema,
+)
+from parakh_ai.models import Case, CaseResult, Evidence, Response, RunRecord, Score
 
 CASE = Case(
     id="c",
@@ -16,7 +23,7 @@ CASE = Case(
 )
 
 
-def judge(reply, **options):
+def judge(reply, kind=KeyFactsJudge, **options):
     """A judge whose model always sends back `reply`."""
     calls = []
 
@@ -26,7 +33,7 @@ def judge(reply, **options):
         return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
     client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-    made = KeyFactsJudge("m", "url", "KEY", refusal_text="I don't know.", client=client, **options)
+    made = kind("m", "url", "KEY", refusal_text="I don't know.", client=client, **options)
     return made, calls
 
 
@@ -71,6 +78,43 @@ def test_an_unusable_reply_is_an_error_never_a_verdict(reply):
     made, _ = judge(reply)
     with pytest.raises(JudgeError):
         made.score(CASE, Response(answer="a"))
+
+
+ANSWER = Response(answer="Use a transaction.", evidence=[Evidence(source="u", text="offsets")])
+
+
+def test_a_false_claim_fails_and_is_quoted():
+    problem = {"problem": "unsupported", "quote": "Use a transaction", "why": "Not in [1]."}
+    made, calls = judge({"problems": [problem]}, SupportedClaimsJudge)
+    score = made.score(CASE, ANSWER)
+    assert not score.passed and score.advisory
+    assert "Use a transaction" in score.reason
+    assert "offsets" in calls[0]["messages"][1]["content"]
+
+
+def test_supported_answers_pass_and_answers_without_sources_fail():
+    made, calls = judge({"problems": []}, SupportedClaimsJudge)
+    assert made.score(CASE, ANSWER).passed
+    assert not made.score(CASE, Response(answer="a")).passed
+    assert made.score(CASE, Response(answer="I don't know.")) is None
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("model", [Judgement, ClaimCheck])
+def test_the_reply_format_fits_strict_mode(model):
+    def check(node):
+        if isinstance(node, dict):
+            assert "$ref" not in node
+            if node.get("type") == "object":
+                assert node["additionalProperties"] is False
+                assert set(node["required"]) == set(node["properties"])
+            for value in node.values():
+                check(value)
+        elif isinstance(node, list):
+            for value in node:
+                check(value)
+
+    check(strict_schema(model))
 
 
 def test_a_missing_key_gives_a_clear_error(monkeypatch):
@@ -122,15 +166,21 @@ def test_partly_right_counts_as_not_passing():
 def test_disagreements_are_listed_and_the_judge_is_not_trusted():
     result = calibrate(run_with(a=True, b=True), ratings(a="right", b="wrong"))
     assert not result.trusted
-    assert result.disagreements == ["b: person wrong, judge pass (r)"]
+    assert result.disagreements == ["b: rated wrong, judge pass (r)"]
 
 
 def test_a_judge_that_passes_everything_is_never_trusted():
     assert not calibrate(run_with(a=True, b=True), ratings(a="right", b="right")).trusted
 
 
+def test_ratings_made_with_ai_never_make_the_judge_trusted():
+    assisted = ratings(a="right", b="wrong").model_copy(update={"independent": False})
+    result = calibrate(run_with(a=True, b=False), assisted)
+    assert (result.agreement, result.trusted) == (1, False)
+
+
 def test_ratings_must_cover_the_same_run_and_every_judged_case():
     with pytest.raises(ValueError, match="not T"):
         calibrate(run_with(a=True), ratings(started="other", a="right"))
-    with pytest.raises(ValueError, match="no human rating for: b"):
+    with pytest.raises(ValueError, match="no rating for: b"):
         calibrate(run_with(a=True, b=True), ratings(a="right"))

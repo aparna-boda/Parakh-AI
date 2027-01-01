@@ -1,0 +1,19 @@
+# Ratings of the 12 answers in results/2026-12-29-two-tool-search.md, saved on 1 Jan 2027.
+# They come from an AI review that Aparna approved, so they are not independent human
+# ratings. They can show where the judge disagrees, but can't prove that it can be trusted.
+rated_by: AI review, approved by Aparna
+independent: false
+run_started_at: "2026-12-29T15:08:35+00:00"
+ratings:
+  iceberg-change-partitioning: right
+  airflow-old-start-date: partly
+  kafka-slow-batches: partly
+  spark-force-broadcast: partly
+  iceberg-snapshot-retention-follow-up: right
+  kafka-exactly-once-claim: wrong  # suggests a Kafka transaction can cover PostgreSQL
+  kafka-add-partitions-ordering: right
+  kafka-new-partitions-missed-messages: right
+  spark-skew-just-under-threshold: right
+  kafka-static-member-takeover: right
+  airflow-rerun-audit-trail: wrong  # doesn't say that XComs and templates are lost
+  iceberg-tagged-audit-snapshot: right
